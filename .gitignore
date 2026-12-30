@@ -1,0 +1,23 @@
+# Never publish: Samsung certificates, passwords, the TV's id (DUID) or its address
+*.p12
+*.pfx
+*.pwd
+*.crt
+*.cer
+*.csr
+*.pri
+*.key
+*.pem
+profiles.xml
+device-profile.xml
+author-signature.xml
+signature*.xml
+.env*
+*.local.*
+
+# Built files
+build/
+*.wgt
+*.tpk
+.manifest.tmp
+.claude/

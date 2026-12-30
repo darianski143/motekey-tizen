@@ -1,0 +1,192 @@
+// Connects motekey's screen (screen.js) to a Samsung TV. On Android this part is Java; here it is
+// the object `Native`, which must be loaded before screen.js.
+// The buttons themselves are the work of the background service, service/buttons.js.
+// Copyright (C) 2026 Darian (@darianski143). GPL-3.0, see LICENSE.
+(function () {
+  'use strict';
+
+  // The app buttons. key: the button's position in NAMES in screen.js.
+  // app: its app's Tizen id, store: the TV's store number for that app.
+  // Read from a Q60D and a QN90D (both 2024).
+  var BUTTONS = [
+    { key: 0, name: 'Netflix', app: 'org.tizen.netflix-app', store: '3201907018807' },
+    { key: 1, name: 'Prime Video', app: 'org.tizen.primevideo', store: '3201910019365' },
+    { key: 5, name: 'Disney+', app: 'MCmYXNxgcu.DisneyPlus', store: '3201901017640' },
+    { key: 10, name: 'SWEET.TV', app: 'FyObqYlHVG.SWEETTV', store: '3201706012507' }
+  ];
+  var KEYS = 11; // how many names NAMES has
+
+  var SERVICE = 'MotekeyTz0.Service';
+  var SERVICE_URL = 'http://127.0.0.1:8096';
+  var PRESSES = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 10009: 'back', 27: 'back' };
+
+  // getAppsInfo() also lists about 200 system services as visible. Store and sideloaded
+  // apps have a random 10-character package id; a few built-in apps are named here.
+  var STORE_PACKAGE = /^[A-Za-z0-9]{10}$/;
+  var BUILT_IN = ['org.tizen.netflix-app', 'org.tizen.primevideo', 'com.samsung.tv.gallery', 'com.samsung.tv.SmartThingsApp'];
+
+  // For a look at the screen in a computer's browser
+  var SAMPLE = [
+    ['org.tizen.netflix-app', 'Netflix'], ['org.tizen.primevideo', 'Prime Video'], ['MCmYXNxgcu.DisneyPlus', 'Disney+'],
+    ['FyObqYlHVG.SWEETTV', 'SWEET.TV'], ['IkWsFHtOY9.Stremio', 'Stremio'], ['rJeHak5zRg.Spotify', 'Spotify'],
+    ['9Ur5IzDKqV.TizenYouTube', 'YouTube'], ['com.samsung.tv.gallery', 'Gallery'], ['Sample0001.A', 'Plex'],
+    ['Sample0002.A', 'Twitch'], ['Sample0003.A', 'An app with a very long name that does not fit']
+  ].map(function (a) { return { id: a[0], name: a[1], icon: '' }; });
+
+  var onTv = typeof window.tizen !== 'undefined' && !!window.tizen.application;
+  var apps = [];
+  var syncing = 0;
+
+  // ---------- Saved on the TV ----------
+
+  function read(name, otherwise) {
+    try {
+      var v = JSON.parse(localStorage.getItem(name));
+      return v === null ? otherwise : v;
+    } catch (e) { return otherwise; }
+  }
+
+  function save(name, value) {
+    try { localStorage.setItem(name, JSON.stringify(value)); } catch (e) { /* storage unavailable */ }
+  }
+
+  var choices = read('choices', {}); // app id of the button -> app id it opens instead
+  var names = read('names', {});     // names of the chosen apps, for when one is uninstalled
+
+  // ---------- Apps ----------
+
+  function find(id) {
+    for (var i = 0; i < apps.length; i++) if (apps[i].id === id) return apps[i];
+    return null;
+  }
+
+  function listApps() {
+    if (!onTv) return Promise.resolve(SAMPLE);
+    return new Promise(function (resolve, reject) {
+      var own = tizen.application.getCurrentApplication().appInfo.packageId;
+      tizen.application.getAppsInfo(function (infos) {
+        var seen = {};
+        resolve(infos.filter(function (a) {
+          if (!a.show || a.packageId === own || seen[a.packageId]) return false;
+          if (!STORE_PACKAGE.test(a.packageId) && BUILT_IN.indexOf(a.id) === -1) return false;
+          seen[a.packageId] = true;
+          return true;
+        }).map(function (a) { return { id: a.id, name: a.name, icon: a.iconPath || '' }; }));
+      }, reject);
+    });
+  }
+
+  // Reads the apps and tells the screen about them and about the saved choices.
+  function load(tries) {
+    listApps().then(function (list) {
+      apps = list;
+      tell();
+      sync();
+    }, function () {
+      if (tries < 3) return setTimeout(load, 1000, tries + 1);
+      tell(); // the screen waits for this before it opens
+      motekey.power('off');
+    });
+  }
+
+  function tell() {
+    var saved = [];
+    for (var k = 0; k < KEYS; k++) saved.push({ pkg: null });
+    BUTTONS.forEach(function (b) {
+      var to = choices[b.app];
+      if (to) saved[b.key] = { pkg: to, label: names[to] };
+    });
+    motekey.apps(apps.map(function (a) { return { pkg: a.id, label: a.name, stamp: 0 }; }));
+    motekey.buttons(saved);
+    motekey.absent(BUTTONS.filter(function (b) { return !find(b.app); }).map(function (b) { return b.key; }));
+    motekey.remote(null); // the TV does not say which remote it has
+  }
+
+  // ---------- Background service ----------
+
+  function send() {
+    var rules = BUTTONS.filter(function (b) {
+      var to = choices[b.app];
+      return to && to !== b.app && find(b.app) && find(to);
+    }).map(function (b) {
+      var to = find(choices[b.app]);
+      return { app: b.app, name: b.name, ids: [b.store], target: to.id, targetName: to.name };
+    });
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest();
+      x.open('POST', SERVICE_URL + '/rules');
+      x.timeout = 2000;
+      x.onload = function () { if (x.status === 200) resolve(); else reject(new Error('HTTP ' + x.status)); };
+      x.onerror = x.ontimeout = function () { reject(new Error('no answer')); };
+      x.send(JSON.stringify(rules));
+    });
+  }
+
+  // Starts the service if needed and gives it the choices. It needs a moment to come up.
+  function sync() {
+    if (!onTv) return;
+    var mine = ++syncing;
+    var tries = 0;
+    function attempt() {
+      send().then(function () {
+        if (mine === syncing) motekey.power('on');
+      }, function () {
+        if (mine !== syncing) return; // a newer one took over
+        if (++tries < 20) setTimeout(attempt, 500);
+        else motekey.power('off');
+      });
+    }
+    try {
+      tizen.application.launchAppControl(
+        new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/service'), SERVICE,
+        attempt, function () { motekey.power('off'); });
+    } catch (e) { motekey.power('off'); }
+  }
+
+  // ---------- What the screen calls ----------
+
+  window.Native = {
+    start: function () {
+      return JSON.stringify({
+        first: !read('welcomed', false), remote: read('remote', true), turn: read('turn', 0),
+        model: 'Samsung', look: read('look', ''),
+        version: onTv && tizen.application.getCurrentApplication().appInfo.version || 'preview'
+      });
+    },
+    ready: function () { load(1); },
+    set: function (key, app, name) {
+      BUTTONS.forEach(function (b) {
+        if (b.key !== key) return;
+        if (app) { choices[b.app] = app; names[app] = name || app; } else delete choices[b.app];
+      });
+      save('choices', choices);
+      save('names', names);
+      sync();
+    },
+    icon: function (id) { var a = find(id); return a ? a.icon : ''; },
+    welcomed: function () { save('welcomed', true); },
+    turn: function (n) { save('turn', n); },
+    showRemote: function (on) { save('remote', on); },
+    look: function (name) { save('look', name); },
+    model: function () { /* always the Samsung remote */ },
+    settings: sync,
+    leave: function () { if (onTv) tizen.application.getCurrentApplication().exit(); },
+    // Updates are hidden on the screen: a package has to be signed for each TV.
+    check: function () {}, install: function () {}, notes: function () {}
+  };
+
+  // ---------- Remote ----------
+
+  document.addEventListener('keydown', function (e) {
+    var k = PRESSES[e.keyCode];
+    if (!k) return;
+    e.preventDefault();
+    if (e.repeat && (k === 'ok' || k === 'back')) return;
+    motekey.press(k);
+  });
+
+  // Back from another app: something may have been installed, or the service stopped.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && window.motekey) load(1);
+  });
+})();

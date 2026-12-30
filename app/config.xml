@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://github.com/darianski143/motekey-tizen" version="0.1.0" viewmodes="maximized">
+    <!-- The port is needed: without it only port 80 is allowed. -->
+    <access origin="http://127.0.0.1:8096" subdomains="false"/>
+    <tizen:application id="MotekeyTz0.App" package="MotekeyTz0" required_version="7.0"/>
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <feature name="http://tizen.org/feature/web.service"/>
+    <icon src="icon.png"/>
+    <name>motekey</name>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.info"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:service id="MotekeyTz0.Service" type="service">
+        <tizen:content src="service/buttons.js"/>
+        <tizen:name>MotekeyService</tizen:name>
+        <tizen:description>Makes the app buttons of the remote open other apps</tizen:description>
+    </tizen:service>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
+                   encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>
