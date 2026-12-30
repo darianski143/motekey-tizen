@@ -133,8 +133,8 @@ The [Outfit](https://github.com/Outfitio/Outfit-Fonts) font has its own license,
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dev-interactive.svg">
-    <img src="assets/dev-interactive-light.svg" alt="dev / interactive" width="340" align="middle">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/razvan.svg">
+    <img src="assets/razvan-light.svg" alt="Razvan's logo" width="76" align="middle">
   </picture>
   &nbsp;&nbsp;&nbsp;&nbsp;
   <picture>
