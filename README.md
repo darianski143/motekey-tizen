@@ -27,7 +27,7 @@ motekey for Samsung TVs (Tizen), made and maintained by Darian ([@darianski143](
 
 | TV | Status |
 |---|---|
-| Q60D (QE50Q60DAUXXH, 2024) | The only tested TV. With this version: Disney+ to Stremio. With earlier versions of the same service: also Netflix and SWEET.TV. Prime Video not tried yet |
+| Q60D (QE50Q60DAUXXH, 2024) | The only tested TV. Disney+ and SWEET.TV work with this version. Netflix worked with an earlier test version. Prime Video not tried yet |
 | QN90D (QE55QN90DATXXH, 2024) | Not installed yet. It reports Netflix correctly, which motekey depends on |
 | Others | Unknown. It needs Tizen 7.0 or newer, because of the screen's code |
 
