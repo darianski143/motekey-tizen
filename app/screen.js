@@ -23,10 +23,10 @@ const pill=([x,y],i,g=0)=>{const w=21.5,h=16.5+g;return`M${x-w} ${y-h}h${2*w}a${
 const REMOTES={
   /* Measured from a photo of the remote of a Q60D (2024): 200 wide, 752 high. cross: its app buttons lie left, right, bottom, top.
      more: the other buttons, which light up when they are pressed. Power, 123, Home and the app buttons never reach an app. */
-  Samsung:{keys:[0,1,5,10],look:'dots',cross:true,title:'Samsung remote',pad:259,ring:78,back:[42,364,23],home:[100,379,23],r:22,at:[[42,498],[158,498],[100,529],[100,473]],shape:(p,i,g)=>disc(p,i,g,22+(g||0)),
+  Samsung:{keys:[0,1,5,10],look:'dots',looks:['zoom','dots','pills'],cross:true,title:'Samsung remote',pad:259,ring:78,back:[42,364,23],home:[100,379,23],r:22,at:[[42,498],[158,498],[100,529],[100,473]],shape:(p,i,g)=>disc(p,i,g,22+(g||0)),
     more:{numbers:[40,153,22],assist:[158,153,22],play:[158,364,23],mute:[60.5,427,13,'<rect x="22" y="419" width="77" height="16" rx="8"/>'],
       ...Object.fromEntries([['louder',60.5,421],['quieter',60.5,433],['next',139.5,421],['previous',139.5,433]].map(([k,x,y])=>[k,[x,y,13,`<rect x="${x-38.5}" y="${y-4}" width="77" height="8" rx="4"/>`]]))},
-    art:`<rect y="62" width="200" height="752" rx="22" fill="#53648f"/><rect x="18" y="83" width="45" height="26" rx="13" fill="#18223d"/>${[[40,153,22],[158,153,22],[100,148,3],[100,259,78],[42,364,23],[100,379,23],[158,364,23]].map(d=>ci(...d,'#18223d')).join('')}${ci(100,259,40,'#2b3860')}${[22,101].map(x=>`<rect x="${x}" y="419" width="77" height="16" rx="8" fill="#18223d"/>`).join('')}
+    art:`<rect y="62" width="200" height="752" rx="22" fill="#53648f"/><g class="rest"><rect x="18" y="83" width="45" height="26" rx="13" fill="#18223d"/>${[[40,153,22],[158,153,22],[100,148,3],[100,259,78],[42,364,23],[100,379,23],[158,364,23]].map(d=>ci(...d,'#18223d')).join('')}${ci(100,259,40,'#2b3860')}${[22,101].map(x=>`<rect x="${x}" y="419" width="77" height="16" rx="8" fill="#18223d"/>`).join('')}
       ${[[40.5,96,.9,'<path d="M12 4.55v8M7 7.55a7 7 0 1 0 10 0"/>','#ff5d5d'], // each symbol is drawn around 12,12 and put on the middle of its button
         [40,140.5,.5,'<path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.64 5.64l2.47 2.47M15.89 15.89l2.47 2.47M5.64 18.36l2.47-2.47M15.89 8.11l2.47-2.47" stroke-width="4.5"/><circle cx="12" cy="12" r="5.5"/>'],
         [158,153,1.1,'<rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'],
@@ -35,7 +35,7 @@ const REMOTES={
         [158,364,1.05,'<path d="M4 6v12l8-6zM16 6v12M20 6v12"/>'],
         [40,403,.55,'<path d="M12 4v16M4 12h16"/>'],[40,449,.55,'<path d="M4 12h16"/>'],[160,403,.55,'<path d="M4 16l8-8 8 8"/>'],[160,449,.55,'<path d="M4 8l8 8 8-8"/>']]
         .map(([x,y,k,d,c])=>`<g class="sign" data-at="${x} ${y}" transform="translate(${x-12*k} ${y-12*k}) scale(${k})" fill="none" stroke="${c||'#c3cde4'}" stroke-width="${2.2/k}" stroke-linecap="round" stroke-linejoin="round">${d}</g>`).join('')}
-      <text x="40" y="159" text-anchor="middle" font-size="13" font-weight="500" fill="#c3cde4">123</text>${['#ff5d5d','#62c65b','#ffc94d','#5b8dff'].map((c,i)=>ci(29.5+i*7,166.5,2.3,c)).join('')}`},
+      <text x="40" y="159" text-anchor="middle" font-size="13" font-weight="500" fill="#c3cde4">123</text>${['#ff5d5d','#62c65b','#ffc94d','#5b8dff'].map((c,i)=>ci(29.5+i*7,166.5,2.3,c)).join('')}</g>`},
   RC833:{keys:[0,1,2,4,6,7],look:'pills',rx:32,pad:488,back:[42,606,23],home:[100,606,23],bars:[[19,137],643,46,106],colours:[318,8],r:20,
     dots:[[42,58,24],[100,58,3],[160,58,24],...[120,171,222,272].flatMap(y=>[[42,y,20],[100,y,20],[160,y,20]]),...[37,79,121,163].map(x=>[x,318,17]),...[42,100,160].flatMap(x=>[[x,368,23],[x,606,23]]),[100,666,22],[100,726,22],[100,488,80]],
     at:[782,828,874].flatMap(y=>[[60,y],[140,y]]),shape:half},
@@ -97,7 +97,8 @@ let peeking;
 function peek(on){clearTimeout(peeking);$('stage').classList.toggle('peek',on);if(on)peeking=setTimeout(()=>peek(false),1300)}
 function light(k){
   if(!R||!R.more||!S.scene)return; // only for a remote drawn with these buttons
-  if(!Z()||S.scene!=='home'||S.tour||SPOT[k][1]>340)return tap(k);
+  if(!Z()||S.scene!=='home'||S.tour||SPOT[k][1]>(R.cross?400:340))return tap(k);
+  if(R.cross)$('stage').style.setProperty('--peek',400-(520+(SPOT[k][1]-501)*5)+'px'); // as far as this button needs
   const there=$('stage').classList.contains('peek');peek(true);
   there||still.matches?tap(k):setTimeout(()=>tap(k),260); // once it is in view
 }
@@ -109,7 +110,7 @@ function setRemote(model){
   SPOT={up:[100,o,g,wedge(-90)],right:[100,o,g,wedge(0)],down:[100,o,g,wedge(90)],left:[100,o,g,wedge(180)],ok:[100,o,33],back:R.back,home:R.home,...R.more,...Object.fromEntries(R.at.map((p,i)=>[i+1,[...p,R.r,`<path d="${R.shape(p,i)}"/>`,HUE[i]]]))};
   const[bx,by,bw,bh]=R.bars||[],name=$('rname')?$('rname').textContent:'';
   $('mine').innerHTML=`<svg viewBox="0 0 200 1000" aria-hidden="true">${R.art||`<rect width="200" height="1000" rx="${R.rx}" fill="#53648f"/>${R.dots.map(d=>ci(...d,'#18223d')).join('')}${ci(100,o,33,'#2b3860')}${bx.map(x=>`<rect x="${x}" y="${by}" width="${bw}" height="${bh}" rx="${bw/2}" fill="#18223d"/>`).join('')}${['#ff5d5d','#62c65b','#ffc94d','#5b8dff'].map((c,i)=>ci(37+i*42,...R.colours,c)).join('')}`}${R.at.map((p,i)=>{const d=R.shape(p,i);return`<path d="${d}" fill="${R.key||'#18223d'}"/><g class="a"><path d="${d}" fill="${HUE[i]}"/><path class="halo" d="${R.shape(p,i,2)}"/></g>`}).join('')}${spots()}</svg><span class="tag"${name?'':' hidden'}>${svg('<path d="m7 7.5 10 9-5 4.5V3l5 4.5-10 9"/>')}<b id="rname">${esc(name)}</b></span>`;
-  N===2?$('home').before($('mine')):$('menu').after($('mine')); // zoomed in, the dots lie on the drawing
+  N===2||R.cross?$('home').before($('mine')):$('menu').after($('mine')); // zoomed in, the dots lie on the drawing
   S.look=looks().some(([v])=>v===start.look)?start.look:R.look;$('dots').innerHTML='';spread();
 }
 const spread=()=>{const map=R.keys.map(k=>S.all[k]);if(kept)kept=map;else S.map=map}; // the saved choices, onto this remote's buttons
@@ -125,7 +126,7 @@ function fly(from){ // the remote's app buttons, or the big logo's dots, become 
   if(still.matches||!from&&!S.remote&&!Z())return;
   $('panel').animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],620); // the dots pass here first
   if(Z()&&!from)return; // they come with the remote
-  const wide=P()&&!from&&R.look==='pills',W=P()?(N===4||N===5?203:208.5):Z()?135.5:N===2?180:116,H=P()?104:W;from=from||R.at.map(([x,y])=>[1624+x,150+y,R.r]);
+  const wide=P()&&!from&&R.look==='pills',W=P()?(N===4||N===5?203:208.5):Z()?(R.cross?110:135.5):N===2?180:116,H=P()?104:W;from=from||R.at.map(([x,y])=>[1624+x,150+y,R.r]);
   $('dots').classList.add('flying');clearTimeout(landing);landing=setTimeout(()=>$('dots').classList.remove('flying'),300);
   [...$('dots').children].forEach((k,i)=>{const cx=$('dots').offsetLeft+k.offsetLeft+W,cy=$('dots').offsetTop+k.offsetTop+H;
     k.firstChild.animate([{transform:`translate(${from[i][0]-cx}px,${from[i][1]-cy}px) scale(${from[i][2]/(wide?H:W)},${from[i][2]/H})`,backgroundColor:HUE[i]},{}],{duration:680,delay:i*28,fill:'backwards',easing:'cubic-bezier(.16,1,.3,1)'})});
@@ -156,10 +157,10 @@ const dress=()=>{for(const[c,on]of[['pills',P()],['zoom',Z()],['duo',N===2],['qu
 let last='',ride=[];
 function arrive(small){
   ride.forEach(a=>a.cancel());ride=[];if(!Z()||still.matches)return;
-  const near='translate(-684px,-1781.4px) scale(4.6)',t={duration:700,easing:'cubic-bezier(.16,1,.3,1)'},go=(el,...k)=>ride.push($(el).animate(k,t));
+  const[near,below,tiny]=R.cross?['translate(-724px,-2135px) scale(5)','translate(-724px,-1435px) scale(5)','translate(644px,331px) scale(.2)']:['translate(-684px,-1781.4px) scale(4.6)','translate(-684px,-1081.4px) scale(4.6)','translate(605.35px,266.35px) scale(.21739)'],t={duration:700,easing:'cubic-bezier(.16,1,.3,1)'},go=(el,...k)=>ride.push($(el).animate(k,t));
   if(last==='splash')return go('mine',{transform:near,opacity:0},{transform:near,opacity:1});
-  go('mine',{transform:small?'translate(0px,0px) scale(1)':'translate(-684px,-1081.4px) scale(4.6)'},{transform:near});
-  go('dots',{transform:small?'translate(605.35px,266.35px) scale(.21739)':'translate(0px,700px) scale(1)'},{transform:'translate(0px,0px) scale(1)'});
+  go('mine',{transform:small?'translate(0px,0px) scale(1)':below},{transform:near});
+  go('dots',{transform:small?tiny:'translate(0px,700px) scale(1)'},{transform:'translate(0px,0px) scale(1)'});
   document.querySelectorAll('#mine .a').forEach(e=>ride.push(e.animate([{visibility:'visible'},{visibility:'visible'}],250))); // its own colours stay until the dots have faded in on them
 }
 function draw(){
@@ -174,10 +175,11 @@ function draw(){
   const live=S.power==='on'||S.tour;
   $('dots').innerHTML||( $('dots').innerHTML=KEYS.map((k,i)=>`<button class="key" tabindex="-1" data-f="${i}" style="${hues(i)}"><span class="dot"></span><span class="name">${k}</span><span class="goes"></span></button>`).join(''));
   [...$('dots').children].forEach((b,i)=>{const a=S.map[i],m=missing(a);
-    b.className='key'+(Z()&&String(ask)===String(i+1)?' ask':'')+(a&&!m?' set':'')+(live?'':' asleep')+(S.f===i?' on':'');
+    b.className='key'+(Z()&&String(ask)===String(i+1)?' ask':'')+(a&&!m?' set':'')+(live?'':' asleep')+(absent(i)?' gone':'')+(S.f===i?' on':'');
     const inner=m?I.alert:a?badge(a):I.tv,d=b.firstChild; if(d.dataset.v!==inner){d.innerHTML=inner;d.dataset.v=inner}
     const mine=a&&!m; // your app on top, the button it sits on below
-    roll(b.children[1],a?S.label[a]||a:KEYS[i],S.f===i&&S.scene==='home'); b.lastChild.textContent=m||absent(i)?'Not installed':mine?KEYS[i]:'TV default'; b.lastChild.classList.toggle('warn',!!m||absent(i))});
+    const inside=R.cross&&$('home').classList.contains('zoom'); // the button's name is written on it, as on the remote
+    roll(b.children[1],a&&!inside?S.label[a]||a:KEYS[i],S.f===i&&S.scene==='home'); b.lastChild.textContent=m||absent(i)?'Not installed':mine?KEYS[i]:'TV default'; b.lastChild.classList.toggle('warn',!!m||absent(i))});
   const st={on:['motekey is on',I.check],off:['motekey is off',I.power],stuck:['Not started yet',I.alert]}[S.power];
   $('foot').innerHTML=`<button tabindex="-1" data-f="6" class="pill${live?'':' bad'}${S.f===6?' on':''}">${st[1]}${st[0]}</button><button tabindex="-1" data-f="7" class="pill${S.f===7?' on':''}">${I.menu}Menu${S.known?'<i class="flag"></i>':''}</button>`;
   if(S.tour)$('foot').innerHTML=`<span class="steps">${[1,2,3,4].map(n=>`<i class="${n<=S.tour?'y':''}"></i>`).join('')}</span><span class="calm">${S.first?'Just practice. Nothing is saved yet.':'Just practice. Your own buttons stay as they are.'}</span>`;
@@ -244,7 +246,7 @@ const absent=i=>!S.tour&&S.absent.includes(R.keys[i]);
 const nextKey=()=>S.scene!=='home'?null:S.tour===1?(R.cross?'down':N===2?'right':C5()&&S.f===4?'down':N===5&&S.f===4?'up':C2()?(S.f%2?'left':S.f<GOAL?'down':'up'):S.f%3<2?'right':'up'):S.tour===2?'ok':S.tour===4?'ok':null;
 const Many=()=>MANY[0].toUpperCase()+MANY.slice(1);
 function tourPanel(){const k=KEYS[GOAL];
-  return {1:`${Z()||P()&&N===2?'<h2>Just like your remote</h2><p>These are its two app buttons.':P()?`<h2>${Many()} buttons</h2><p>These are the app buttons on your remote.`:N===2?'<h2>Two dots, two buttons</h2><p>Each dot is an app button on your remote.':`<h2>${Many()} dots, ${MANY} buttons</h2><p>Each dot is an app button on your remote.`} Go to <b>${k}</b> with the arrows.</p>${Z()?`<div class="hint"><span class="cap down">${I.r}</span>Press right</div>`:''}`,
+  return {1:`${Z()||P()&&N===2?'<h2>Just like your remote</h2><p>These are its '+MANY+' app buttons.':P()?`<h2>${Many()} buttons</h2><p>These are the app buttons on your remote.`:N===2?'<h2>Two dots, two buttons</h2><p>Each dot is an app button on your remote.':`<h2>${Many()} dots, ${MANY} buttons</h2><p>Each dot is an app button on your remote.`} Go to <b>${k}</b> with the arrows.</p>${Z()?`<div class="hint"><span class="cap down">${R.cross?I.d:I.r}</span>Press ${R.cross?'down':'right'}</div>`:''}`,
     2:`<h2>Now open it</h2><p>Press <b>OK</b> to choose what the ${k} button opens.</p>`,
     4:`<h2>${nm(S.map[GOAL])} is set</h2><p>Now press the button. In this practice, <b>OK</b> stands in for <b>${k}</b>.</p>`}[S.tour]+leave()}
 function tourPress(k){
@@ -292,7 +294,7 @@ function updates(){
 const LOOKS=[['zoom','Zoom'],['dots','Circles'],['pills','Pills']], looks=()=>LOOKS.filter(([v])=>(R.looks||['dots','pills']).includes(v));
 const mini=v=>N===2?mini2(v):N===4?mini4(v):N===5?mini5(v):`<svg viewBox="0 0 256 150" aria-hidden="true">${HUE.map((c,i)=>{if(v==='dots')return`<circle cx="${40+i%3*88}" cy="${i<3?36:114}" r="32" fill="${c}"/>`;
   const x=i%2?130:26,y=(i>>1)*52+2,h=42,q=h/2,w=100;return`<path fill="${c}" d="${i%2?`M${x} ${y}h${w-q}a${q} ${q} 0 0 1 0 ${h}h${q-w}z`:`M${x+w} ${y}h${q-w}a${q} ${q} 0 0 0 0 ${h}h${w-q}z`}"/>`}).join('')}</svg>`;
-const mini4=v=>R.cross?`<svg viewBox="0 0 256 150" aria-hidden="true">${[[0,1],[2,1],[1,2],[1,0]].map(([x,y],i)=>v==='dots'?ci(62+x*66,28+y*47,27,HUE[i]):`<rect x="${22+x*56}" y="${2+y*52}" width="100" height="42" rx="21" fill="${HUE[i]}"/>`).join('')}</svg>`:`<svg viewBox="0 0 256 150" aria-hidden="true">${HUE.slice(0,4).map((c,i)=>v==='dots'?ci(78+i%2*100,i<2?36:114,32,c):`<rect x="${i%2?134:22}" y="${i<2?26:82}" width="100" height="42" rx="21" fill="${c}"/>`).join('')}</svg>`;
+const mini4=v=>R.cross&&v==='zoom'?`<svg viewBox="0 0 200 150" aria-hidden="true"><path fill="#53648f" d="M8 0h184v150H8z"/><path fill="#18223d" d="M24 0h74v14H24zM102 0h74v14h-74z"/>${[[44,81],[156,81],[100,113],[100,49]].map(([x,y],i)=>ci(x,y,27,HUE[i])).join('')}</svg>`:R.cross?`<svg viewBox="0 0 256 150" aria-hidden="true">${[[0,1],[2,1],[1,2],[1,0]].map(([x,y],i)=>v==='dots'?ci(62+x*66,28+y*47,27,HUE[i]):`<rect x="${22+x*56}" y="${2+y*52}" width="100" height="42" rx="21" fill="${HUE[i]}"/>`).join('')}</svg>`:`<svg viewBox="0 0 256 150" aria-hidden="true">${HUE.slice(0,4).map((c,i)=>v==='dots'?ci(78+i%2*100,i<2?36:114,32,c):`<rect x="${i%2?134:22}" y="${i<2?26:82}" width="100" height="42" rx="21" fill="${c}"/>`).join('')}</svg>`;
 const mini5=v=>`<svg viewBox="0 0 256 150" aria-hidden="true">${HUE.slice(0,5).map((c,i)=>v==='dots'?ci(40+i%3*88,i<3?36:114,32,c):`<rect x="${i===4?78:i%2?134:22}" y="${i===4?2:i<2?54:106}" width="100" height="42" rx="21" fill="${c}"/>`).join('')}</svg>`;
 const mini2=v=>{const[a,b]=HUE;return`<svg viewBox="0 0 200 150" aria-hidden="true">${v==='zoom'?`<path fill="#e3e8f3" d="M20 0h160v150H20z"/>${ci(60,8,26,'#fff')}${ci(140,8,26,'#fff')}${ci(60,82,30,a)}${ci(140,82,30,b)}<rect x="48" y="130" width="104" height="40" rx="20" fill="#a9b5cf"/>`
   :v==='dots'?ci(52,75,38,a)+ci(140,75,38,b):`<path fill="${a}" d="M97 54H33a21 21 0 0 0 0 42h64z"/><path fill="${b}" d="M103 54h64a21 21 0 0 1 0 42h-64z"/>`}</svg>`};
@@ -333,7 +335,7 @@ function moveRow(){
 }
 function grow(open){
   dress();
-  const i=S.f,cell=$('dots').children[i],x=R.cross?$('dots').offsetLeft+cell.offsetLeft+(P()?99:0):N===2&&!P()?$('dots').offsetLeft+i*(Z()?448:444):N===4&&!P()?$('dots').offsetLeft+i%2*420:C5()?$('dots').offsetLeft+$('dots').children[i].offsetLeft+99:P()?96+(i%2)*(N===4?434:423)+(N===4?99:104.5):96+(i%3)*304,y=R.cross?$('dots').offsetTop+cell.offsetTop:N===2?$('dots').offsetTop:C5()?$('dots').offsetTop+$('dots').children[i].offsetTop:P()?$('dots').offsetTop+(i/2|0)*236:178+(i/(N===4?2:3)|0)*(232+34+(document.querySelector('.key').offsetHeight-232)),k=(P()?208:Z()?271:N===2?360:232)/1680,el=$('field');
+  const i=S.f,cell=$('dots').children[i],x=R.cross?$('dots').offsetLeft+cell.offsetLeft+(P()?99:0):N===2&&!P()?$('dots').offsetLeft+i*(Z()?448:444):N===4&&!P()?$('dots').offsetLeft+i%2*420:C5()?$('dots').offsetLeft+$('dots').children[i].offsetLeft+99:P()?96+(i%2)*(N===4?434:423)+(N===4?99:104.5):96+(i%3)*304,y=R.cross?$('dots').offsetTop+cell.offsetTop:N===2?$('dots').offsetTop:C5()?$('dots').offsetTop+$('dots').children[i].offsetTop:P()?$('dots').offsetTop+(i/2|0)*236:178+(i/(N===4?2:3)|0)*(232+34+(document.querySelector('.key').offsetHeight-232)),k=(P()?208:Z()?(R.cross?220:271):N===2?360:232)/1680,el=$('field');
   const small=`translate(${x+680}px,${y+300}px) scale(${k})`; el.style.setProperty('--c',HUE[i]);
   el.getAnimations().forEach(a=>a.cancel()); el.style.visibility=open?'visible':'hidden';
   if(still.matches)return;

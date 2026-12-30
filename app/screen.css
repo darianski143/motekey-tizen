@@ -197,5 +197,20 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .cross:not(.pills) .key:nth-child(1){left:0;top:194px}.cross:not(.pills) .key:nth-child(2){left:608px;top:194px}.cross:not(.pills) .key:nth-child(3){top:388px}
 .cross.pills .dots{top:178px}
 .cross.pills .key:nth-child(n+3){grid-column:1/3;justify-self:center}.cross.pills .key:nth-child(4){order:-1}
+/* Zoomed in: the drawing is 5 times its size, and the dots lie exactly on its app buttons, with their names on them */
+.cross.zoom #mine{transform:translate(-724px,-2135px) scale(5)}
+.cross.zoom.peek #mine{transform:translate(-724px,calc(-2135px + var(--peek))) scale(5)}.cross.zoom.peek .dots{transform:translateY(var(--peek))}
+.cross.zoom #mine .hit:is([data-hit="3"],[data-hit="4"]){visibility:hidden}
+.cross #home.zoom .dots{left:1000px;top:270px}
+.cross #home.zoom .key{width:220px;left:290px;top:0}
+.cross #home.zoom .key:nth-child(1){left:0;top:125px}.cross #home.zoom .key:nth-child(2){left:580px;top:125px}.cross #home.zoom .key:nth-child(3){top:280px}
+.cross #home.zoom .dot{width:220px;height:220px;background:#18223d;box-shadow:inset 0 0 0 7px var(--c);padding-bottom:46px}
+.cross #home.zoom .dot>svg{width:76px;height:76px;color:var(--c)}.cross #home.zoom .dot .app{--s:112px}.cross #home.zoom .dot .app svg{color:#fff}
+.cross #home.zoom .dot::after{border-color:#fff;inset:-13px}
+.cross #home.zoom .set .dot{background:var(--c);box-shadow:none}
+.cross #home.zoom .asleep .dot{background:#18223d;box-shadow:inset 0 0 0 7px var(--c50)}.cross #home.zoom .asleep.set .dot{background:var(--c42);box-shadow:none}
+.cross #home.zoom .name{position:absolute;left:20px;width:180px;top:150px;margin:0;font-size:28px;line-height:1.1;text-align:center;color:#fff}
+.cross #home.zoom .set:not(.asleep) .name{color:var(--navy)}.cross #home.zoom .gone .name{color:var(--yellow)}.cross #home.zoom .goes{display:none}
 /* App icons on Samsung TVs are wide pictures: show them whole */
 img.app{object-fit:contain;padding:calc(var(--s,136px)*.13)}
+.cross.zoom .calm{font-size:28px} /* ends before the remote */
