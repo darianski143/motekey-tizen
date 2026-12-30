@@ -2,16 +2,19 @@
 //
 // Tizen does not give an app the remote's Netflix key while another app is on screen.
 // So this watches for the button's own app to appear and opens the chosen app over it.
-// The app starts the service and sends it the choices (main.js). It keeps
-// running in standby, but not after the TV was unplugged: then the app must be opened once.
+// The app starts the service and sends it the choices (native.js), which it also saves for its next
+// start. It keeps running in standby, but not after the TV was unplugged: then the app must be opened once.
 //
 // ES5, because older TVs run an old Node.js.
 'use strict';
 
+var fs = require('fs');
 var http = require('http');
 
 var PORT = Number(process.env.BTN_PORT) || 8096;
 var TV_API_PORT = Number(process.env.BTN_TV_API_PORT) || 8001;
+// The app's own data folder, the only place where a Q60D lets this service keep a file
+var FILE = process.env.BTN_FILE || '/opt/usr/home/owner/apps_rw/MotekeyTz0/data/rules.json';
 var POLL_MS = 300;
 var SETTLE_MS = 900;       // after the TV accepted a launch, the button's app should be gone by now
 var NO_ANSWER_MS = 4000;   // the TV said nothing about a launch
@@ -148,6 +151,28 @@ function tick() {
   });
 }
 
+// ---------- Saved choices ----------
+
+// If the app is closed before it could send the choices, the last ones still work.
+function restore() {
+  var text;
+  try { text = fs.readFileSync(FILE, 'utf8'); } catch (e) {
+    if (e.code !== 'ENOENT') log('choices not read, ' + message(e));
+    return;
+  }
+  try {
+    if (!setRules(JSON.parse(text))) log('saved choices not usable');
+  } catch (e) { log('saved choices not usable'); }
+}
+
+function save(list) {
+  try {
+    // A second file, so that losing power here cannot damage the choices.
+    fs.writeFileSync(FILE + '.new', JSON.stringify(list));
+    fs.renameSync(FILE + '.new', FILE);
+  } catch (e) { log('choices not saved, ' + message(e)); }
+}
+
 // ---------- Talking to the app ----------
 
 function isText(v) { return typeof v === 'string' && v.length > 0 && v.length < 200; }
@@ -214,7 +239,11 @@ function handle(req, res) {
   req.on('end', function () {
     var body;
     try { body = JSON.parse(text); } catch (e) { return reply(400, {}); }
-    if (req.url === '/rules') return setRules(body) ? reply(200, status()) : reply(400, {});
+    if (req.url === '/rules') {
+      if (!setRules(body)) return reply(400, {});
+      save(body);
+      return reply(200, status());
+    }
     if (req.url === '/allow' && body && isText(body.app)) {
       allow(body.app);
       return reply(200, {});
@@ -229,6 +258,7 @@ function start() {
   if (timer) return;
   startedAt = Date.now();
   log('started, Node ' + process.version);
+  restore();
   server = http.createServer(handle);
   server.on('error', function (e) { log('server: ' + message(e)); });
   server.listen(PORT, '127.0.0.1');

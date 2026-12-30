@@ -1,9 +1,12 @@
-// Runs app/service/buttons.js against a pretend TV:  node tests/buttons.test.js
+// Runs app/service/buttons.js against a pretend TV:  node tests/service.test.js
 // Every scenario has its own process and ports, and they run side by side.
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
 const { fork } = require('node:child_process');
 
 const NETFLIX = { app: 'org.tizen.netflix-app', name: 'Netflix', ids: ['3201907018807'], target: 'S.Stremio', targetName: 'Stremio' };
@@ -58,6 +61,27 @@ const scenarios = {
     await rules([{ ...NETFLIX, app: 'x.y', ids: ['1'] }]); await wait(900);
     assert.strictEqual((await call('GET', '/status')).body.rules[0].supported, false);
   },
+  async 'remembers the choices after a restart'({ tv, rules, press, restart }) {
+    await rules([NETFLIX]);
+    await restart();
+    await press('3201907018807');
+    assert.deepStrictEqual(tv.launches, ['S.Stremio']);
+  },
+  async 'remembers that there are no choices'({ tv, rules, press, restart }) {
+    await rules([NETFLIX]); await rules([]);
+    await restart();
+    await press('3201907018807');
+    assert.strictEqual(tv.launches.length, 0);
+  },
+  async 'survives a damaged file'({ tv, rules, press, restart }) {
+    for (const text of ['{"app"', '[{"app":"a"}]', 'null']) {
+      fs.writeFileSync(process.env.BTN_FILE, text);
+      await restart();
+    }
+    await rules([NETFLIX]);
+    await press('3201907018807');
+    assert.strictEqual(tv.launches.length, 1);
+  },
   async 'refuses web pages and bad input'({ call }) {
     assert.strictEqual((await call('POST', '/rules', [], { origin: 'https://example.com' })).code, 403);
     assert.strictEqual((await call('POST', '/rules', [], { origin: 'file://' })).code, 200);
@@ -87,11 +111,20 @@ async function child(name) {
   await new Promise(r => free.close(r));
   process.env.BTN_TV_API_PORT = String(api.address().port);
   process.env.BTN_PORT = String(port);
-  const service = require('../app/service/buttons.js');
-  service.onStart(); service.onRequest();
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'motekey-'));
+  process.on('exit', () => fs.rmSync(folder, { recursive: true, force: true }));
+  process.env.BTN_FILE = path.join(folder, 'rules.json');
+  const file = require.resolve('../app/service/buttons.js');
+  let service;
+  const begin = () => { service = require(file); service.onStart(); service.onRequest(); };
+  const restart = async () => { // as a new process would: nothing left in memory
+    service.onStop(); delete require.cache[file];
+    await wait(100); begin(); await wait(1000);
+  };
+  begin();
 
   const call = (method, path, body, headers) => new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, path, method, headers }, res => {
+    const req = http.request({ host: '127.0.0.1', port, path, method, headers, agent: false }, res => {
       let t = ''; res.on('data', d => t += d); res.on('end', () => resolve({ code: res.statusCode, body: JSON.parse(t) }));
     });
     req.on('error', reject);
@@ -99,7 +132,7 @@ async function child(name) {
   });
   await wait(100);
   await scenarios[name]({
-    tv, call,
+    tv, call, restart,
     rules: async list => { assert.strictEqual((await call('POST', '/rules', list)).code, 200); await wait(1000); },
     press: async id => { tv.visible = id; await wait(800); }
   });

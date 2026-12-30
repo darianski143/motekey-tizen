@@ -122,6 +122,14 @@
     });
   }
 
+  function startService(done, failed) {
+    if (!onTv) return;
+    try {
+      tizen.application.launchAppControl(
+        new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/service'), SERVICE, done, failed);
+    } catch (e) { failed(); }
+  }
+
   // Starts the service if needed and gives it the choices. It needs a moment to come up.
   function sync() {
     if (!onTv) return;
@@ -136,11 +144,7 @@
         else motekey.power('off');
       });
     }
-    try {
-      tizen.application.launchAppControl(
-        new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/service'), SERVICE,
-        attempt, function () { motekey.power('off'); });
-    } catch (e) { motekey.power('off'); }
+    startService(attempt, function () { motekey.power('off'); });
   }
 
   // ---------- What the screen calls ----------
@@ -153,7 +157,10 @@
         version: onTv && tizen.application.getCurrentApplication().appInfo.version || 'preview'
       });
     },
-    ready: function () { load(1); },
+    ready: function () {
+      startService(function () {}, function () {}); // at once: it has the last choices, even if motekey is closed right away
+      load(1);
+    },
     set: function (key, app, name) {
       BUTTONS.forEach(function (b) {
         if (b.key !== key) return;
