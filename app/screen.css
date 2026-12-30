@@ -211,6 +211,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .cross #home.zoom .asleep .dot{background:#18223d;box-shadow:inset 0 0 0 7px var(--c50)}.cross #home.zoom .asleep.set .dot{background:var(--c42);box-shadow:none}
 .cross #home.zoom .name{position:absolute;left:20px;width:180px;top:150px;margin:0;font-size:28px;line-height:1.1;text-align:center;color:#fff}
 .cross #home.zoom .set:not(.asleep) .name{color:var(--navy)}.cross #home.zoom .gone .name{color:var(--yellow)}.cross #home.zoom .goes{display:none}
-/* App icons on Samsung TVs are wide pictures: show them whole */
-img.app{object-fit:contain;padding:calc(var(--s,136px)*.13)}
+.cross #home.zoom .said .name{display:none}.cross #home.zoom .said .dot{padding:0}.cross #home.zoom .said .app{--s:170px;background:none} /* its words already say the name */
+/* App icons on Samsung TVs are full squares: let them fill the circle */
+img.app{object-fit:cover}
+.app.words{font-size:calc(var(--s,136px)*.27);line-height:.95;text-align:center;align-content:center}
 .cross.zoom .calm{font-size:28px} /* ends before the remote */

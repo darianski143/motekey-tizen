@@ -7,10 +7,11 @@
 
   // The app buttons. key: the button's position in NAMES in screen.js.
   // app: its app's Tizen id, store: the TV's store number for that app.
+  // words: shown when there is no icon. A Q60D names an icon file for Prime Video that does not exist.
   // Read from a Q60D and a QN90D (both 2024).
   var BUTTONS = [
     { key: 0, name: 'Netflix', app: 'org.tizen.netflix-app', store: '3201907018807' },
-    { key: 1, name: 'Prime Video', app: 'org.tizen.primevideo', store: '3201910019365' },
+    { key: 1, name: 'Prime Video', app: 'org.tizen.primevideo', store: '3201910019365', words: ['prime', 'video'] },
     { key: 5, name: 'Disney+', app: 'MCmYXNxgcu.DisneyPlus', store: '3201901017640' },
     { key: 10, name: 'SWEET.TV', app: 'FyObqYlHVG.SWEETTV', store: '3201706012507' }
   ];
@@ -169,6 +170,15 @@
       save('choices', choices);
       save('names', names);
       sync();
+    },
+    // The app that a button opens by itself, if it is installed
+    own: function (key) {
+      for (var i = 0; i < BUTTONS.length; i++) if (BUTTONS[i].key === key && find(BUTTONS[i].app)) return BUTTONS[i].app;
+      return null;
+    },
+    words: function (id) {
+      for (var i = 0; i < BUTTONS.length; i++) if (BUTTONS[i].app === id) return BUTTONS[i].words || null;
+      return null;
     },
     icon: function (id) { var a = find(id); return a ? a.icon : ''; },
     welcomed: function () { save('welcomed', true); },

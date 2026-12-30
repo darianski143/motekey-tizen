@@ -74,9 +74,9 @@ const rest=()=>{S.b=0;S.notes=false;return S.job||(S.known?'found':'idle')};
 const ALL='motekey:all-apps'; // chosen like an app: the TV's own list of all apps. The same word is in Buttons.java
 const missing=a=>a&&(a===ALL?!S.hub:!S.apps.includes(a)), nm=a=>esc(S.label[a]||a);
 const letters=new Set(); // apps whose icon could not be read show their first letter
-const letter=a=>`<span class="app">${esc((S.label[a]||a)[0])}</span>`;
+const letter=a=>{const w=Native.words(a);return w?`<span class="app words">${w.map(esc).join('<br>')}</span>`:`<span class="app">${esc((S.label[a]||a)[0])}</span>`};
 const badge=a=>a===ALL?`<span class="app grid">${I.all}</span>`:!a?`<span class="app">${I.tv}</span>`:letters.has(a)||!Native.icon(a)?letter(a):`<img class="app" src="${esc(Native.icon(a))}" data-a="${esc(a)}" alt="">`;
-document.addEventListener('error',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a){letters.add(a);e.target.outerHTML=letter(a)}},true);
+document.addEventListener('error',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a){letters.add(a);e.target.outerHTML=letter(a);if(S.scene)draw()}},true);
 const ok=t=>`<div class="hint"><span class="cap">OK</span>${t}</div>`;
 
 // What lights up on the drawn remote for each press
@@ -175,8 +175,8 @@ function draw(){
   const live=S.power==='on'||S.tour;
   $('dots').innerHTML||( $('dots').innerHTML=KEYS.map((k,i)=>`<button class="key" tabindex="-1" data-f="${i}" style="${hues(i)}"><span class="dot"></span><span class="name">${k}</span><span class="goes"></span></button>`).join(''));
   [...$('dots').children].forEach((b,i)=>{const a=S.map[i],m=missing(a);
-    b.className='key'+(Z()&&String(ask)===String(i+1)?' ask':'')+(a&&!m?' set':'')+(live?'':' asleep')+(absent(i)?' gone':'')+(S.f===i?' on':'');
-    const inner=m?I.alert:a?badge(a):I.tv,d=b.firstChild; if(d.dataset.v!==inner){d.innerHTML=inner;d.dataset.v=inner}
+    b.className='key'+(Z()&&String(ask)===String(i+1)?' ask':'')+(a&&!m?' set':'')+(live?'':' asleep')+(absent(i)?' gone':'')+(!a&&own(i)&&letters.has(own(i))&&Native.words(own(i))?' said':'')+(S.f===i?' on':'');
+    const inner=m?I.alert:a?badge(a):own(i)?badge(own(i)):I.tv,d=b.firstChild; if(d.dataset.v!==inner){d.innerHTML=inner;d.dataset.v=inner}
     const mine=a&&!m; // your app on top, the button it sits on below
     const inside=R.cross&&$('home').classList.contains('zoom'); // the button's name is written on it, as on the remote
     roll(b.children[1],a&&!inside?S.label[a]||a:KEYS[i],S.f===i&&S.scene==='home'); b.lastChild.textContent=m||absent(i)?'Not installed':mine?KEYS[i]:'TV default'; b.lastChild.classList.toggle('warn',!!m||absent(i))});
@@ -242,6 +242,7 @@ function intro(beat){
 const hold=()=>{if(!kept)kept=S.map;S.map=Array(N).fill(null)}; // practice never touches the real buttons
 function startTour(from){hold();S.tour=1;S.f=0;show('home');fly(from)}
 function stopTour(){if(kept)S.map=kept;kept=null;if(!S.tour)return;S.tour=0;if(S.scene==='pick'||S.scene==='done')grow(false)}
+const own=i=>Native.own(R.keys[i]); // a button on TV default shows the icon of its own app
 const absent=i=>!S.tour&&S.absent.includes(R.keys[i]);
 const nextKey=()=>S.scene!=='home'?null:S.tour===1?(R.cross?'down':N===2?'right':C5()&&S.f===4?'down':N===5&&S.f===4?'up':C2()?(S.f%2?'left':S.f<GOAL?'down':'up'):S.f%3<2?'right':'up'):S.tour===2?'ok':S.tour===4?'ok':null;
 const Many=()=>MANY[0].toUpperCase()+MANY.slice(1);
@@ -322,7 +323,7 @@ function update(){
 const opts=()=>[{app:null,label:'TV default'},...(R.warn!=null&&R.warn!==S.f&&S.hub&&!S.tour?[{app:ALL,label:'All apps'}]:[]),...S.apps.map(a=>({app:a,label:S.label[a]}))];
 function drawRows(){
   const cur=S.map[S.f],o=opts();
-  $('rows').innerHTML=o.map((x,i)=>`<button tabindex="-1" data-row="${i}" class="row${i===S.row?' on':''}">${badge(x.app)}<span class="t">${esc(x.label)}</span><span class="used">${x.app?S.map.map((a,j)=>a===x.app&&j!==S.f?`<i style="--c:${HUE[j]}" title="${KEYS[j]}"></i>`:'').join(''):''}</span>${x.app===cur?I.check:''}</button>`).join('');
+  $('rows').innerHTML=o.map((x,i)=>`<button tabindex="-1" data-row="${i}" class="row${i===S.row?' on':''}">${badge(x.app||own(S.f))}<span class="t">${esc(x.label)}</span><span class="used">${x.app?S.map.map((a,j)=>a===x.app&&j!==S.f?`<i style="--c:${HUE[j]}" title="${KEYS[j]}"></i>`:'').join(''):''}</span>${x.app===cur?I.check:''}</button>`).join('');
   moveRow();
 }
 function moveRow(){
