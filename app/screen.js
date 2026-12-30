@@ -76,7 +76,7 @@ const missing=a=>a&&(a===ALL?!S.hub:!S.apps.includes(a)), nm=a=>esc(S.label[a]||
 const letters=new Set(); // apps whose icon could not be read show their first letter
 const letter=a=>{const w=Native.words(a);return w?`<span class="app words">${w.map(esc).join('<br>')}</span>`:`<span class="app">${esc((S.label[a]||a)[0])}</span>`};
 const badge=a=>a===ALL?`<span class="app grid">${I.all}</span>`:!a?`<span class="app">${I.tv}</span>`:letters.has(a)||!Native.icon(a)?letter(a):`<img class="app" src="${esc(Native.icon(a))}" data-a="${esc(a)}" alt="">`;
-document.addEventListener('error',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a){letters.add(a);e.target.outerHTML=letter(a);if(S.scene)draw()}},true);
+document.addEventListener('error',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a){const other=Native.otherIcon(a,e.target.getAttribute('src'));if(other){e.target.src=other;return}letters.add(a);e.target.outerHTML=letter(a);if(S.scene)draw()}},true);
 const ok=t=>`<div class="hint"><span class="cap">OK</span>${t}</div>`;
 
 // What lights up on the drawn remote for each press

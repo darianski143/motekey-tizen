@@ -7,7 +7,7 @@
 
   // The app buttons. key: the button's position in NAMES in screen.js.
   // app: its app's Tizen id, store: the TV's store number for that app.
-  // words: shown when there is no icon. A Q60D names an icon file for Prime Video that does not exist.
+  // words: shown when there is no icon at all.
   // Read from a Q60D and a QN90D (both 2024).
   var BUTTONS = [
     { key: 0, name: 'Netflix', app: 'org.tizen.netflix-app', store: '3201907018807' },
@@ -15,6 +15,9 @@
     { key: 5, name: 'Disney+', app: 'MCmYXNxgcu.DisneyPlus', store: '3201901017640' },
     { key: 10, name: 'SWEET.TV', app: 'FyObqYlHVG.SWEETTV', store: '3201706012507' }
   ];
+  // Where the TV's own menu keeps its icons, by store number. A Q60D says that Prime Video's icon
+  // is in a file that does not exist, but it is here.
+  var MENU_ICONS = '/opt/share/webappservice/apps_icon/all/';
   var KEYS = 11; // how many names NAMES has
 
   var SERVICE = 'MotekeyTz0.Service';
@@ -179,6 +182,14 @@
     words: function (id) {
       for (var i = 0; i < BUTTONS.length; i++) if (BUTTONS[i].app === id) return BUTTONS[i].words || null;
       return null;
+    },
+    // After an icon failed to load: another one to try, or null
+    otherIcon: function (id, failed) {
+      var a = find(id);
+      BUTTONS.forEach(function (b) {
+        if (a && b.app === id && a.icon === failed && !a.menuIcon) a.icon = a.menuIcon = MENU_ICONS + b.store + '/304x304.png';
+      });
+      return a && a.icon !== failed ? a.icon : null;
     },
     icon: function (id) { var a = find(id); return a ? a.icon : ''; },
     welcomed: function () { save('welcomed', true); },
