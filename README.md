@@ -130,6 +130,13 @@ The [Outfit](https://github.com/Outfitio/Outfit-Fonts) font has its own license,
 
 ## Credits
 
-<p align="center">Tizen version by <a href="https://github.com/darianski143">Darian</a><br>Original motekey by <a href="https://github.com/razandtim">Razvan Andrei Timofte</a></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dev-interactive.svg">
+    <img src="assets/dev-interactive-light.svg" alt="dev / interactive" width="340">
+  </picture>
+</p>
+
+<p align="center">Original motekey by <a href="https://github.com/razandtim">Razvan Andrei Timofte</a><br>Tizen version by <a href="https://github.com/darianski143">Darian</a></p>
 
 <p align="center"><sub><i>motekey is an independent project, not affiliated with Samsung or any other brand mentioned here. App names and icons belong to their owners.</i></sub></p>
