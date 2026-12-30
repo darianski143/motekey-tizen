@@ -93,7 +93,8 @@ Uninstall it like any other app. Your buttons go back to what they did before.
 ## Privacy
 
 - motekey never goes online. Its service only talks to the TV itself.
-- It asks the TV which apps are installed, whether the app of a button is on screen, and when the volume changes, to light up the drawn remote.
+- It asks the TV which apps are installed, and whether the app of a button is on screen.
+- While motekey is open, it sees the remote keys you press and when the volume changes, to light up the drawn remote. It does not save them.
 - Your choices are saved on the TV.
 
 ## How it works
