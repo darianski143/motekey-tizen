@@ -12,6 +12,9 @@
     <tizen:privilege name="http://tizen.org/privilege/internet"/>
     <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
     <tizen:privilege name="http://tizen.org/privilege/application.info"/>
+    <!-- Only to light up the buttons on the drawn remote -->
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.audio"/>
     <tizen:profile name="tv-samsung"/>
     <tizen:service id="MotekeyTz0.Service" type="service">
         <tizen:content src="service/buttons.js"/>

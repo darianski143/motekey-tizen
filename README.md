@@ -21,6 +21,7 @@ motekey for Samsung TVs (Tizen), made and maintained by Darian ([@darianski143](
 - **You see the old app for a moment**, usually 0.4 to 2 seconds. Once in our tests it took 5. Tizen does not let an app catch these buttons, so motekey notices that the button's app has opened and opens yours over it.
 - **It also happens from Samsung's menu.** motekey cannot tell the button from the menu, so use it for apps you do not watch.
 - **The button's own app must be installed.** Without it the button only opens the store. You do not have to sign in to it.
+- **Not every button lights up on the drawn remote.** The TV does not tell apps about 123, Home, power or the app buttons.
 - **After you unplug the TV, open motekey once.** With a free Samsung certificate, the TV does not start the service by itself.
 
 ## Works with

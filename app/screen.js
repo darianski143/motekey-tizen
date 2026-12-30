@@ -21,12 +21,21 @@ const pill=([x,y],i,g=0)=>{const w=21.5,h=16.5+g;return`M${x-w} ${y-h}h${2*w}a${
    goal: the button the tutorial practises on. art: the whole drawing, where dots, bars and colours are not enough. ink and key: what presses and app buttons look like on a white remote.
    dots: [x,y,r] keys. pad: the middle of the arrows. at: where the app buttons sit. shape: the outline of app button i. */
 const REMOTES={
-  // Measured from a photo of the remote of a Q60D (2024): 200 wide, 752 high. cross: its app buttons lie left, right, bottom, top
+  /* Measured from a photo of the remote of a Q60D (2024): 200 wide, 752 high. cross: its app buttons lie left, right, bottom, top.
+     more: the other buttons, which light up when they are pressed. Power, 123, Home and the app buttons never reach an app. */
   Samsung:{keys:[0,1,5,10],look:'dots',cross:true,title:'Samsung remote',pad:259,ring:78,back:[42,364,23],home:[100,379,23],r:22,at:[[42,498],[158,498],[100,529],[100,473]],shape:(p,i,g)=>disc(p,i,g,22+(g||0)),
-    art:`<rect y="62" width="200" height="752" rx="22" fill="#53648f"/><rect x="18" y="83" width="45" height="26" rx="13" fill="#18223d"/>${[[40,153,22],[158,153,22],[100,148,3],[100,259,78],[42,364,23],[100,379,23],[158,364,23]].map(d=>ci(...d,'#18223d')).join('')}${ci(100,259,40,'#2b3860')}<rect x="22" y="419" width="77" height="16" rx="8" fill="#18223d"/><rect x="101" y="419" width="77" height="16" rx="8" fill="#18223d"/>
-      ${['#ff5d5d','#62c65b','#ffc94d','#5b8dff'].map((c,i)=>ci(28+i*8,165,2.6,c)).join('')}
-      <g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="#ff5d5d" d="M40.500 89v7M36 91.500a7 7 0 1 0 9 0"/><path stroke="#c3cde4" d="M50 368a5.500 5.500 0 0 0 0-11H34m5-5-5 5 5 5M91 380v-3l9-7 9 7v11H91zM151 358v12l8-6zM164 358v12M169 358v12M158 160v4M151 151a7 7 0 0 0 14 0"/><rect x="154.500" y="141" width="7" height="13" rx="3.500" stroke="#c3cde4"/></g>
-      <text x="40" y="154" text-anchor="middle" font-size="13" font-weight="500" fill="#c3cde4">123</text>`},
+    more:{numbers:[40,153,22],assist:[158,153,22],play:[158,364,23],mute:[60.5,427,13,'<rect x="22" y="419" width="77" height="16" rx="8"/>'],
+      ...Object.fromEntries([['louder',60.5,421],['quieter',60.5,433],['next',139.5,421],['previous',139.5,433]].map(([k,x,y])=>[k,[x,y,13,`<rect x="${x-38.5}" y="${y-4}" width="77" height="8" rx="4"/>`]]))},
+    art:`<rect y="62" width="200" height="752" rx="22" fill="#53648f"/><rect x="18" y="83" width="45" height="26" rx="13" fill="#18223d"/>${[[40,153,22],[158,153,22],[100,148,3],[100,259,78],[42,364,23],[100,379,23],[158,364,23]].map(d=>ci(...d,'#18223d')).join('')}${ci(100,259,40,'#2b3860')}${[22,101].map(x=>`<rect x="${x}" y="419" width="77" height="16" rx="8" fill="#18223d"/>`).join('')}
+      ${[[40.5,96,.9,'<path d="M12 4.55v8M7 7.55a7 7 0 1 0 10 0"/>','#ff5d5d'], // each symbol is drawn around 12,12 and put on the middle of its button
+        [40,140.5,.5,'<path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.64 5.64l2.47 2.47M15.89 15.89l2.47 2.47M5.64 18.36l2.47-2.47M15.89 8.11l2.47-2.47" stroke-width="4.5"/><circle cx="12" cy="12" r="5.5"/>'],
+        [158,153,1.1,'<rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'],
+        [42,364,1.05,'<path d="M8.5 5 4 9.5 8.5 14M4 9.5h11.25a4.75 4.75 0 0 1 0 9.5H8.5"/>'],
+        [100,379,1.1,'<path d="M4 10.5 12 4l8 6.5V20H4zM9.5 20v-6h5v6"/>'],
+        [158,364,1.05,'<path d="M4 6v12l8-6zM16 6v12M20 6v12"/>'],
+        [40,403,.55,'<path d="M12 4v16M4 12h16"/>'],[40,449,.55,'<path d="M4 12h16"/>'],[160,403,.55,'<path d="M4 16l8-8 8 8"/>'],[160,449,.55,'<path d="M4 8l8 8 8-8"/>']]
+        .map(([x,y,k,d,c])=>`<g class="sign" data-at="${x} ${y}" transform="translate(${x-12*k} ${y-12*k}) scale(${k})" fill="none" stroke="${c||'#c3cde4'}" stroke-width="${2.2/k}" stroke-linecap="round" stroke-linejoin="round">${d}</g>`).join('')}
+      <text x="40" y="159" text-anchor="middle" font-size="13" font-weight="500" fill="#c3cde4">123</text>${['#ff5d5d','#62c65b','#ffc94d','#5b8dff'].map((c,i)=>ci(29.5+i*7,166.5,2.3,c)).join('')}`},
   RC833:{keys:[0,1,2,4,6,7],look:'pills',rx:32,pad:488,back:[42,606,23],home:[100,606,23],bars:[[19,137],643,46,106],colours:[318,8],r:20,
     dots:[[42,58,24],[100,58,3],[160,58,24],...[120,171,222,272].flatMap(y=>[[42,y,20],[100,y,20],[160,y,20]]),...[37,79,121,163].map(x=>[x,318,17]),...[42,100,160].flatMap(x=>[[x,368,23],[x,606,23]]),[100,666,22],[100,726,22],[100,488,80]],
     at:[782,828,874].flatMap(y=>[[60,y],[140,y]]),shape:half},

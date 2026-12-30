@@ -177,8 +177,56 @@
 
   // ---------- Remote ----------
 
+  // Buttons that only light up on the drawn remote: the TV's name for the key -> the button in screen.js.
+  // The TV keeps the 123 button to itself, but the digits and colours chosen on its number pad may arrive.
+  var LIGHTS = {
+    MediaPlayPause: 'play', MediaPlay: 'play', MediaPause: 'play', ChannelUp: 'next', ChannelDown: 'previous',
+    Extra: 'numbers', ColorF0Red: 'numbers', ColorF1Green: 'numbers', ColorF2Yellow: 'numbers', ColorF3Blue: 'numbers'
+  };
+  for (var digit = 0; digit < 10; digit++) LIGHTS[digit] = 'numbers';
+  var lights = {}; // the same, by key code
+
+  function listen() {
+    try {
+      tizen.tvinputdevice.getSupportedKeys().forEach(function (k) {
+        if (!LIGHTS[k.name]) return;
+        lights[k.code] = LIGHTS[k.name];
+        try { tizen.tvinputdevice.registerKey(k.name); } catch (e) { /* the TV keeps this one */ }
+      });
+    } catch (e) { /* no such keys on this TV */ }
+    // Taking the volume keys would stop them from working, so watch the volume instead.
+    try {
+      var audio = tizen.tvaudiocontrol;
+      var last = audio.getVolume();
+      audio.setVolumeChangeListener(function (now) {
+        if (now !== last) motekey.light(now > last ? 'louder' : 'quieter');
+        last = now;
+      });
+      // The TV does not report mute, so ask.
+      var muted = audio.isMute();
+      setInterval(function () {
+        if (document.visibilityState !== 'visible' || audio.isMute() === muted) return;
+        muted = !muted;
+        motekey.light('mute');
+      }, 250);
+    } catch (e) { /* the volume cannot be read */ }
+  }
+  if (onTv) listen();
+
+  // The microphone button sends no key, but the TV's assistant takes the focus while motekey stays
+  // on screen. Home and the app buttons hide motekey at once, within 0.1 s on a Q60D.
+  var assistant;
+  window.addEventListener('blur', function () {
+    clearTimeout(assistant);
+    assistant = setTimeout(function () {
+      if (document.visibilityState === 'visible') motekey.light('assist');
+    }, 200);
+  });
+  window.addEventListener('focus', function () { clearTimeout(assistant); });
+
   document.addEventListener('keydown', function (e) {
     var k = PRESSES[e.keyCode];
+    if (!k && lights[e.keyCode] && !e.repeat) motekey.light(lights[e.keyCode]);
     if (!k) return;
     e.preventDefault();
     if (e.repeat && (k === 'ok' || k === 'back')) return;
