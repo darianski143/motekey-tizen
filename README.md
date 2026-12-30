@@ -18,7 +18,7 @@ motekey for Samsung TVs (Tizen), made and maintained by Darian ([@darianski143](
 
 ## Good to know
 
-- **You see the old app for a moment**, 0.4 to 2 seconds in our tests. Tizen does not let an app catch these buttons, so motekey notices that the button's app has opened and opens yours over it.
+- **You see the old app for a moment**, usually 0.4 to 2 seconds. Once in our tests it took 5. Tizen does not let an app catch these buttons, so motekey notices that the button's app has opened and opens yours over it.
 - **It also happens from Samsung's menu.** motekey cannot tell the button from the menu, so use it for apps you do not watch.
 - **The button's own app must be installed.** Without it the button only opens the store. You do not have to sign in to it.
 - **After you unplug the TV, open motekey once.** With a free Samsung certificate, the TV does not start the service by itself.
@@ -27,7 +27,7 @@ motekey for Samsung TVs (Tizen), made and maintained by Darian ([@darianski143](
 
 | TV | Status |
 |---|---|
-| Q60D (QE50Q60DAUXXH, 2024) | The only tested TV |
+| Q60D (QE50Q60DAUXXH, 2024) | The only tested TV. With this version: Disney+ to Stremio. With earlier versions of the same service: also Netflix and SWEET.TV. Prime Video not tried yet |
 | QN90D (QE55QN90DATXXH, 2024) | Not installed yet. It reports Netflix correctly, which motekey depends on |
 | Others | Unknown. It needs Tizen 7.0 or newer, because of the screen's code |
 
