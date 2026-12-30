@@ -134,7 +134,12 @@ The [Outfit](https://github.com/Outfitio/Outfit-Fonts) font has its own license,
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/dev-interactive.svg">
-    <img src="assets/dev-interactive-light.svg" alt="dev / interactive" width="340">
+    <img src="assets/dev-interactive-light.svg" alt="dev / interactive" width="340" align="middle">
+  </picture>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/darian.svg">
+    <img src="assets/darian-light.svg" alt="Darian's logo" width="76" align="middle">
   </picture>
 </p>
 
